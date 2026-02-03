@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:latest
+    container_name: auth-db-container
+    restart: always
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Postgresql1995!
+      POSTGRES_DB: bookitAuth
+    networks:
+      - auth-network
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq-container
+    restart: always
+    ports:
+      - "5672:5672" #для приложений
+      - "15672:15672" #для веб-интерфейса RabbitMQ
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    networks:
+      - auth-network
+  app:
+    build: .
+    container_name: auth-app-container
+    ports:
+      - "5050:5050"
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=Postgresql1995!
+      - DB_NAME=bookitAuth
+    depends_on:
+      - db
+    restart: always
+    networks:
+      - auth-network
+
+networks:
+  auth-network :
+    external: true
